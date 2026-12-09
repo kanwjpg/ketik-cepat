@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ketik Cepat: tes kecepatan mengetik Bahasa Indonesia</title>
+<meta name="description" content="Tes kecepatan mengetik pakai kata-kata Bahasa Indonesia. Ukur WPM dan akurasi, lalu tantang temanmu lewat tautan.">
+<meta property="og:title" content="Ketik Cepat: tes mengetik Bahasa Indonesia">
+<meta property="og:description" content="Berapa WPM-mu dalam Bahasa Indonesia? Coba 30 detik.">
+<meta name="theme-color" content="#121212">
+<style>
+/* Hallmark · genre: playful-minimal · theme: custom (charcoal, signal amber) · icons: inline Lucide paths
+ * pre-emit critique: P4 H5 E4 S4 R5 V4 */
+:root{
+  --c-bg:#121212; --c-surface:#1b1b1b; --c-line:#2c2c2c; --c-text:#ededed; --c-dim:#5f5f5f; --c-muted:#9a9a9a;
+  --c-accent:#ffb020; --c-accent-ink:#1a1200; --c-bad:#ff5d5d; --c-bad-bg:#ff5d5d22; --c-good:#ededed;
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:ui-monospace,"JetBrains Mono","Cascadia Code",Consolas,monospace;
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:40px; --s-7:72px;
+  --fs-xs:12px; --fs-sm:14px; --fs-md:16px; --fs-type:clamp(20px,3.4vw,28px); --fs-big:clamp(56px,12vw,104px);
+  --r:10px;
+  --focus:0 0 0 3px color-mix(in srgb,var(--c-accent) 55%,transparent);
+}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--c-bg);color:var(--c-text);font:var(--fs-md)/1.5 var(--font-body);min-height:100vh}
+a{color:var(--c-accent)}
+:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r)}
+.wrap{max-width:920px;margin:0 auto;padding:var(--s-6) var(--s-4) var(--s-7)}
+nav{display:flex;flex-wrap:wrap;gap:var(--s-3);justify-content:space-between;align-items:center;margin-bottom:var(--s-7)}
+.logo{font:700 var(--fs-md)/1 var(--font-mono);letter-spacing:-.02em}
+.logo span{color:var(--c-accent)}
+.modes{display:flex;gap:var(--s-1);background:var(--c-surface);padding:var(--s-1);border-radius:var(--r)}
+.modes button,.btn{font:600 var(--fs-sm)/1 var(--font-body);border:0;border-radius:calc(var(--r) - 4px);padding:var(--s-2) var(--s-3);cursor:pointer;white-space:nowrap;background:none;color:var(--c-muted);display:inline-flex;gap:var(--s-2);align-items:center}
+.modes button[aria-pressed=true]{background:var(--c-accent);color:var(--c-accent-ink)}
+.btn{background:var(--c-surface);color:var(--c-text);border:1px solid var(--c-line);padding:var(--s-3) var(--s-4)}
+.btn:hover{border-color:var(--c-accent)}
+.btn.primary{background:var(--c-accent);color:var(--c-accent-ink);border-color:var(--c-accent)}
+.btn svg{width:16px;height:16px}
+.hud{display:flex;gap:var(--s-5);font:600 var(--fs-md)/1 var(--font-mono);color:var(--c-accent);margin-bottom:var(--s-4);min-height:1em}
+.hud .dim{color:var(--c-dim)}
+.board{position:relative;font:var(--fs-type)/1.7 var(--font-mono);height:calc(var(--fs-type)*1.7*3);overflow:hidden;cursor:text;user-select:none}
+.words{display:flex;flex-wrap:wrap;column-gap:.6em;transition:transform .15s}
+.w{color:var(--c-dim);position:relative}
+.w .ok{color:var(--c-good)} .w .no{color:var(--c-bad)} .w .extra{color:var(--c-bad);opacity:.7}
+.w.wrong{text-decoration:underline var(--c-bad) 2px;text-underline-offset:6px}
+.caret{position:absolute;width:2px;height:1.2em;background:var(--c-accent);border-radius:1px;transition:left .08s,top .08s;animation:blink 1s steps(1) infinite}
+.typing .caret{animation:none}
+@keyframes blink{50%{opacity:0}}
+#input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.focus-hint{position:absolute;inset:0;display:none;place-items:center;background:color-mix(in srgb,var(--c-bg) 70%,transparent);backdrop-filter:blur(3px);font:var(--fs-md) var(--font-body);color:var(--c-text)}
+.board.blurred .focus-hint{display:grid}
+.tips{margin-top:var(--s-5);color:var(--c-muted);font-size:var(--fs-sm)}
+kbd{font:var(--fs-xs) var(--font-mono);background:var(--c-surface);border:1px solid var(--c-line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;color:var(--c-text)}
+.result{display:none}
+.done .result{display:block}
+.done .test{display:none}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-5);margin-bottom:var(--s-5)}
+@media(min-width:640px){.stats{grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:end}}
+.stat .k{font-size:var(--fs-sm);color:var(--c-muted)}
+.stat .v{font:700 var(--fs-big)/1 var(--font-mono);color:var(--c-accent);letter-spacing:-.04em}
+.stat.small .v{font-size:calc(var(--fs-big)*.45);color:var(--c-text)}
+.verdict{font-size:var(--fs-md);margin:0 0 var(--s-5);max-width:60ch}
+.challenge{background:var(--c-surface);border:1px solid var(--c-line);border-radius:var(--r);padding:var(--s-3) var(--s-4);margin-bottom:var(--s-5);font-size:var(--fs-sm)}
+.challenge[hidden]{display:none}
+.actions{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+footer{margin-top:var(--s-7);font-size:var(--fs-sm);color:var(--c-muted)}
+@media(prefers-reduced-motion:reduce){.caret{animation:none;transition:none}.words{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <nav>
+    <span class="logo">ketik<span>.</span>cepat</span>
+    <div class="modes" role="group" aria-label="Durasi tes">
+      <button type="button" data-t="15" aria-pressed="false">15 dtk</button>
+      <button type="button" data-t="30" aria-pressed="true">30 dtk</button>
+      <button type="button" data-t="60" aria-pressed="false">60 dtk</button>
+    </div>
+  </nav>
+
+  <div class="challenge" id="challenge" hidden></div>
+
+  <section class="test" aria-label="Tes mengetik">
+    <div class="hud" aria-live="off"><span id="timer">30</span><span class="dim" id="liveWpm"></span></div>
+    <div class="board" id="board">
+      <div class="words" id="words" aria-hidden="true"></div>
+      <span class="caret" id="caret" aria-hidden="true"></span>
+      <label for="input" style="position:absolute;left:-9999px">Ketik kata yang tampil</label>
+      <input id="input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <div class="focus-hint">Klik di sini atau tekan tombol apa saja untuk mulai</div>
+    </div>
+    <p class="tips">Waktu mulai jalan saat kamu mengetik huruf pertama. <kbd>Spasi</kbd> pindah kata · <kbd>Tab</kbd> ulangi · <kbd>Esc</kbd> kata baru</p>
+  </section>
+
+  <section class="result" aria-live="polite">
+    <div class="stats">
+      <div class="stat"><div class="k">WPM</div><div class="v" id="rWpm">0</div></div>
+      <div class="stat small"><div class="k">Akurasi</div><div class="v" id="rAcc">0%</div></div>
+      <div class="stat small"><div class="k">Kata benar</div><div class="v" id="rWords">0</div></div>
+      <div class="stat small"><div class="k">Rekor 30 dtk</div><div class="v" id="rBest">–</div></div>
+    </div>
+    <p class="verdict" id="verdict"></p>
+    <div class="actions">
+      <button class="btn primary" type="button" id="again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Coba lagi</button>
+      <button class="btn" type="button" id="shareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></svg>Tantang teman</button>
+      <button class="btn" type="button" id="cardBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>Simpan kartu hasil</button>
+    </div>
+  </section>
+
+  <footer>Kosakata: 298 kata Bahasa Indonesia yang sering dipakai. Skor terbaik disimpan di browser ini saja. Dibuat oleh <a href="https://github.com/kanwjpg">@kanwjpg</a> · <a href="https://github.com/kanwjpg/ketik-cepat">kode sumber</a></footer>
+</div>
+
+<script>
+const WORDS = ("yang di dan itu dengan untuk tidak ini dari dalam akan pada juga saya ke karena tersebut bisa ada mereka lebih kata tahun sudah atau saat oleh menjadi orang kita dia telah hanya harus masih kami seperti bahwa bagi semua jika belum lain baru waktu besar banyak setelah sangat hari tetapi baik dapat kembali secara mulai antara pernah selalu tentang mana hal sebuah sama cara kerja rumah anak sekolah jalan kota air makan minum tidur pagi siang sore malam teman kawan buku meja kursi pintu jendela lampu kopi teh nasi goreng sate bakso mie roti susu gula garam pedas manis asin dingin panas hujan angin awan langit laut pantai gunung sungai danau hutan pohon bunga daun buah ikan ayam kucing anjing burung sapi kambing motor mobil kereta pesawat kapal sepeda pasar toko harga uang murah mahal beli jual bayar kirim pesan telepon layar suara musik lagu film foto video gambar warna merah putih biru hijau kuning hitam ungu cokelat cepat lambat tinggi rendah jauh dekat kecil luas sempit tebal tipis kuat lemah benar salah mudah sulit senang sedih marah takut berani lucu pintar rajin malas sehat sakit muda tua ibu ayah kakak adik nenek kakek guru murid dokter petani nelayan polisi tentara pemain penulis pelukis desain kode program komputer internet data aplikasi sistem jaringan robot sensor kabel listrik baterai mesin layanan pengguna tombol halaman fitur proyek ide rencana tujuan hasil usaha belajar membaca menulis berlari berjalan berenang bermain bekerja bertanya menjawab membuat memakai mencari menemukan membuka menutup memulai selesai mendengar melihat merasa berpikir berbicara tertawa menangis menunggu datang pergi pulang masuk keluar naik turun duduk berdiri bangun libur liburan perjalanan cerita mimpi harapan semangat sabar jujur ramah sopan tenang damai merdeka indonesia nusantara pulau bahasa budaya batik wayang gamelan angklung rendang gudeg soto pecel tempe tahu sambal kerupuk").split(" ");
+const $ = id => document.getElementById(id);
+const store = {get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let duration = 30, words = [], typed = [], idx = 0, started = 0, timer = null, finished = false;
+let keys = 0, correctKeys = 0;
+
+function shuffleWords(n){ const out=[]; for(let i=0;i<n;i++) out.push(WORDS[Math.floor(Math.random()*WORDS.length)]); return out; }
+
+function newTest(){
+  clearInterval(timer); timer=null; started=0; finished=false; idx=0; keys=0; correctKeys=0;
+  words = shuffleWords(220); typed = words.map(()=> "");
+  $("app").classList.remove("done"); $("board").classList.remove("typing");
+  $("timer").textContent = duration; $("liveWpm").textContent = "";
+  $("input").value = "";
+  renderWords(); focusInput();
+}
+
+function renderWords(){
+  $("words").innerHTML = words.map((w,i)=>'<span class="w" data-i="'+i+'">'+[...w].map(c=>'<span>'+c+'</span>').join("")+'</span>').join("");
+  $("words").style.transform = "translateY(0)";
+  placeCaret();
+}
+
+function paintWord(i){
+  const el = $("words").children[i], w = words[i], t = typed[i];
+  let html = "";
+  for (let k=0;k<Math.max(w.length,t.length);k++){
+    if (k >= w.length) html += '<span class="extra">'+t[k]+'</span>';
+    else if (k >= t.length) html += '<span>'+w[k]+'</span>';
+    else html += '<span class="'+(t[k]===w[k]?"ok":"no")+'">'+w[k]+'</span>';
+  }
+  el.innerHTML = html;
+}
+
+function placeCaret(){
+  const el = $("words").children[idx]; if (!el) return;
+  const letters = el.children, pos = typed[idx].length;
+  const board = $("board").getBoundingClientRect();
+  let r, x;
+  if (pos < letters.length){ r = letters[pos].getBoundingClientRect(); x = r.left; }
+  else { r = letters[letters.length-1].getBoundingClientRect(); x = r.right; }
+  const caret = $("caret");
+  caret.style.left = (x - board.left) + "px";
+  caret.style.top = (r.top - board.top + r.height*0.15) + "px";
+  // scroll lines: keep current line as 2nd row
+  const lineH = el.offsetHeight, top = el.offsetTop;
+  if (top >= lineH*1.5){
+    const words = $("words"); const shift = top - lineH;
+    words.style.transform = "translateY(-"+shift+"px)";
+    caret.style.top = (r.top - board.top + r.height*0.15) + "px";
+  }
+}
+
+function start(){
+  started = performance.now(); $("board").classList.add("typing");
+  timer = setInterval(()=>{
+    const el = (performance.now()-started)/1000, left = Math.max(0, Math.ceil(duration - el));
+    $("timer").textContent = left;
+    $("liveWpm").textContent = Math.round(netChars()/5/(el/60) || 0) + " wpm";
+    if (el >= duration) finish();
+  }, 200);
+}
+
+function netChars(){ // chars of fully correct words + spaces between them
+  let n = 0; for (let i=0;i<idx;i++) if (typed[i]===words[i]) n += words[i].length + 1; return n;
+}
+
+function finish(){
+  clearInterval(timer); finished = true;
+  const wpm = Math.round(netChars()/5/(duration/60));
+  const acc = keys ? Math.round(correctKeys/keys*100) : 0;
+  const correctWords = typed.slice(0,idx).filter((t,i)=>t===words[i]).length;
+  const bestKey = "kc-best-"+duration, prev = +store.get(bestKey) || 0;
+  if (wpm > prev) store.set(bestKey, wpm);
+  $("rWpm").textContent = wpm; $("rAcc").textContent = acc+"%"; $("rWords").textContent = correctWords;
+  $("rBest").previousElementSibling.textContent = "Rekor " + duration + " dtk";
+  $("rBest").textContent = Math.max(wpm,prev);
+  let v = wpm >= 70 ? "Jari kilat. Kamu di atas rata-rata pengetik cepat." : wpm >= 45 ? "Cepat! Sudah lebih kencang dari kebanyakan orang." : wpm >= 25 ? (acc >= 92 ? "Lumayan, dan akurasimu sudah rapi. Tinggal tambah kecepatan." : "Lumayan. Fokus ke akurasi dulu, kecepatan nyusul.") : "Pemanasan dulu. Coba ketik tanpa lihat keyboard.";
+  if (wpm > prev && prev) v += " Rekor baru, naik " + (wpm-prev) + " wpm.";
+  const ch = challengeTarget();
+  if (ch) v += wpm > ch ? " Tantangan temanmu (" + ch + " wpm) berhasil dikalahkan." : " Masih kurang " + (ch - wpm + 1) + " wpm untuk mengalahkan tantangan.";
+  $("verdict").textContent = v;
+  $("app").classList.add("done");
+  finish.last = {wpm, acc};
+  $("again").focus();
+}
+
+function challengeTarget(){ const n = +new URLSearchParams(location.search).get("lawan"); return n > 0 && n < 400 ? n : 0; }
+
+function focusInput(){ $("input").focus({preventScroll:true}); $("board").classList.remove("blurred"); }
+$("board").addEventListener("click", focusInput);
+$("input").addEventListener("blur", ()=>{ if (!finished) $("board").classList.add("blurred"); });
+
+$("input").addEventListener("keydown", e=>{
+  if (finished) return;
+  if (e.key === "Tab"){ e.preventDefault(); newTest(); return; }
+  if (e.key === "Escape"){ e.preventDefault(); newTest(); return; }
+  // step back into a mistyped previous word
+  if (e.key === "Backspace" && $("input").value === "" && idx > 0 && typed[idx-1] !== words[idx-1]){
+    e.preventDefault();
+    idx--; $("words").children[idx].classList.remove("wrong");
+    $("input").value = typed[idx]; paintWord(idx); placeCaret();
+  }
+});
+// The input event (not keydown) drives typing, so phone keyboards that send
+// "Unidentified" keydowns and autocomplete insertions still work.
+$("input").addEventListener("input", ()=>{
+  if (finished) return;
+  const inp = $("input"), v = inp.value.toLowerCase();
+  if (!started && v.trim()) start();
+  if (v.includes(" ")){
+    const cur = v.split(" ")[0].slice(0, words[idx].length + 8);
+    if (!cur){ inp.value = ""; return; }
+    countKeys(typed[idx], cur); typed[idx] = cur;
+    keys++; if (cur === words[idx]) correctKeys++;
+    paintWord(idx);
+    if (cur !== words[idx]) $("words").children[idx].classList.add("wrong");
+    idx++; inp.value = ""; placeCaret(); return;
+  }
+  const cur = v.slice(0, words[idx].length + 8);
+  countKeys(typed[idx], cur); typed[idx] = cur;
+  if (cur !== inp.value) inp.value = cur;
+  paintWord(idx); placeCaret();
+});
+function countKeys(prev, next){
+  for (let k = prev.length; k < next.length; k++){ keys++; if (words[idx][k] === next[k]) correctKeys++; }
+}
+document.addEventListener("keydown", e=>{
+  if (document.activeElement !== $("input") && !finished && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.target.closest("button")) focusInput();
+  if (finished && e.key === "Tab" ) { e.preventDefault(); newTest(); }
+});
+
+document.querySelectorAll("[data-t]").forEach(b=>b.addEventListener("click",()=>{
+  duration = +b.dataset.t; document.querySelectorAll("[data-t]").forEach(x=>x.setAttribute("aria-pressed", x===b)); newTest();
+}));
+$("again").addEventListener("click", newTest);
+
+$("shareBtn").addEventListener("click", async ()=>{
+  const {wpm} = finish.last;
+  const url = location.origin + location.pathname + "?lawan=" + wpm + "&t=" + duration;
+  const text = "Aku dapat " + wpm + " WPM di tes mengetik Bahasa Indonesia (" + duration + " detik). Bisa lebih cepat?";
+  if (navigator.share){ try { await navigator.share({title:"Ketik Cepat", text, url}); } catch(e){} }
+  else { await navigator.clipboard.writeText(text + " " + url); $("shareBtn").lastChild.textContent = "Tautan disalin"; setTimeout(()=>$("shareBtn").lastChild.textContent="Tantang teman",2000); }
+});
+
+// 1080x1350 result card (fits Instagram feed and stories)
+$("cardBtn").addEventListener("click", ()=>{
+  const {wpm, acc} = finish.last, css = getComputedStyle(document.documentElement), col = n => css.getPropertyValue(n).trim();
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1350; const g = c.getContext("2d");
+  g.fillStyle = col("--c-bg"); g.fillRect(0,0,1080,1350);
+  g.fillStyle = col("--c-text"); g.font = "700 44px ui-monospace, Consolas, monospace"; g.fillText("ketik", 90, 150);
+  g.fillStyle = col("--c-accent"); g.fillText(".", 90 + g.measureText("ketik").width, 150);
+  g.fillStyle = col("--c-text"); g.fillText("cepat", 90 + g.measureText("ketik.").width, 150);
+  g.fillStyle = col("--c-muted"); g.font = "36px system-ui, sans-serif"; g.fillText("Tes mengetik Bahasa Indonesia · " + duration + " detik", 90, 260);
+  g.fillStyle = col("--c-accent"); g.font = "700 360px ui-monospace, Consolas, monospace"; g.fillText(String(wpm), 70, 680);
+  g.fillStyle = col("--c-text"); g.font = "600 64px system-ui, sans-serif"; g.fillText("kata per menit", 90, 790);
+  g.fillStyle = col("--c-muted"); g.font = "48px system-ui, sans-serif"; g.fillText("Akurasi " + acc + "%", 90, 890);
+  g.strokeStyle = col("--c-line"); g.lineWidth = 2; g.beginPath(); g.moveTo(90,1120); g.lineTo(990,1120); g.stroke();
+  g.fillStyle = col("--c-text"); g.font = "40px system-ui, sans-serif"; g.fillText("Coba kalahkan aku:", 90, 1200);
+  g.fillStyle = col("--c-accent"); g.font = "600 40px ui-monospace, Consolas, monospace"; g.fillText("kanwjpg.github.io/ketik-cepat", 90, 1260);
+  const a = document.createElement("a"); a.download = "ketik-cepat-" + wpm + "wpm.png"; a.href = c.toDataURL("image/png"); a.click();
+});
+
+window.addEventListener("resize", ()=>{ if (!finished) placeCaret(); });
+(function init(){
+  const q = new URLSearchParams(location.search), t = +q.get("t");
+  if ([15,30,60].includes(t)){ duration = t; document.querySelectorAll("[data-t]").forEach(x=>x.setAttribute("aria-pressed", +x.dataset.t===t)); }
+  const ch = challengeTarget();
+  if (ch){ const box = $("challenge"); box.hidden = false; box.textContent = "Temanmu menantang: " + ch + " WPM dalam " + duration + " detik. Bisa lebih cepat?"; }
+  newTest();
+})();
+</script>
+</body>
+</html>
